@@ -191,8 +191,17 @@ class UpdateRepository {
 	}
 	
 	private func loadUnsupportedApps(from data: Data) {
-		let propertyList = try! PropertyListSerialization.propertyList(from: data, format: nil) as! [String]
-		unsupportedBundleIdentifiers = Set(propertyList)
+		do {
+			guard let propertyList = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String] else {
+				print("Failed to cast unsupported apps list to [String]")
+				unsupportedBundleIdentifiers = Set()
+				return
+			}
+			unsupportedBundleIdentifiers = Set(propertyList)
+		} catch {
+			print("Failed to parse unsupported apps list: \(error)")
+			unsupportedBundleIdentifiers = Set()
+		}
 	}
 
 	
@@ -239,7 +248,10 @@ class UpdateRepository {
 			case .repository:
 				return nil
 			case .unsupportedApps:
-				return try! Data(contentsOf: Bundle.main.url(forResource: "ExcludedAppIdentifiers", withExtension: "plist")!)
+				guard let url = Bundle.main.url(forResource: "ExcludedAppIdentifiers", withExtension: "plist") else {
+					return nil
+				}
+				return try? Data(contentsOf: url)
 			}
 		}
 		

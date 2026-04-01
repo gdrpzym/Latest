@@ -109,7 +109,11 @@ extension VersionParser {
 		
 		/// Initializes the pattern with its string representation and the to be parsed components.
 		init(pattern: String, components: [Component : Int]) {
-			self.regex = try! NSRegularExpression(pattern: pattern)
+			do {
+				self.regex = try NSRegularExpression(pattern: pattern)
+			} catch {
+				fatalError("Invalid regex pattern '\(pattern)': \(error)")
+			}
 			self.components = components
 		}
 		
